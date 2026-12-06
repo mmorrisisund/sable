@@ -29,9 +29,12 @@ slotmap = "1.1.1"
 thiserror = "2.0.21"
 
 # graphics
-wgpu = "30.0.1"
-gpui-ce = { git = "https://github.com/Far-Beyond-Pulsar/wgpui" }
-
+# gpui-ce = { git = "https://github.com/Far-Beyond-Pulsar/wgpui" }
+# wgpu = "30.0.1"
+zgui = "0.1.0"
+zgui-ui = "0.1"
+zgui-ui-primitives = "0.1"
+zgui-ui-tokens = "0.1"
 
 # =============================================================================
 # Umbrella Crate — `Sable`
@@ -41,9 +44,17 @@ name = "sable"
 version.workspace = true
 edition.workspace = true
 
+[features]
+tailwind = []
+
 [lib]
 name = "sable"
 path = "src/lib.rs"
+
+[[example]]
+name = "zgui-view"
+path = "examples/zgui-view.rs"
+required-features = ["tailwind"]
 
 [dependencies]
 sable_app.workspace = true
@@ -59,5 +70,9 @@ bytemuck.workspace = true
 env_logger.workspace = true
 glam.workspace = true
 log.workspace = true
-gpui-ce = { git = "https://github.com/Far-Beyond-Pulsar/wgpui" }
-wgpu.workspace = true
+# gpui-ce = { git = "https://github.com/Far-Beyond-Pulsar/wgpui" }
+# wgpu.workspace = true
+zgui.workspace = true
+zgui-ui.workspace = true
+zgui-ui-primitives.workspace = true
+zgui-ui-tokens.workspace = true
