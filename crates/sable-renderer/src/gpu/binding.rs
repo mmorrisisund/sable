@@ -1,6 +1,6 @@
 //! ResourceManager extensions for bind group management
 
-use wgpu::{
+use zgui::surface::wgpu::{
     BindGroup, BindGroupDescriptor, BindGroupEntry, BindGroupLayout, BindGroupLayoutEntry,
     BindingType, Buffer, BufferBindingType, BufferDescriptor, BufferUsages, ShaderStages,
 };
@@ -26,9 +26,8 @@ impl ResourceManager {
                 usage: BufferUsages::UNIFORM | BufferUsages::COPY_DST,
             });
 
-            let layout = self
-                .device
-                .create_bind_group_layout(&wgpu::BindGroupLayoutDescriptor {
+            let layout = self.device.create_bind_group_layout(
+                &zgui::surface::wgpu::BindGroupLayoutDescriptor {
                     label: Some("Frame binding layout (group 0)"),
                     entries: &[BindGroupLayoutEntry {
                         binding: 0,
@@ -40,7 +39,8 @@ impl ResourceManager {
                         },
                         count: None,
                     }],
-                });
+                },
+            );
 
             let bindgroup = self.device.create_bind_group(&BindGroupDescriptor {
                 label: Some("Frame binding (group 0)"),

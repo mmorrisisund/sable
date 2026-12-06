@@ -1,6 +1,6 @@
 use sable_core::handle::{GeometryHandle, MaterialHandle};
 use slotmap::{SecondaryMap, SlotMap};
-use wgpu::{Device, Queue, RenderPipeline, ShaderModule, include_wgsl};
+use zgui::surface::wgpu::{Device, Queue, RenderPipeline, ShaderModule, include_wgsl};
 
 use crate::{GpuGeometry, GpuMaterial, gpu::binding::FrameBindingContext};
 

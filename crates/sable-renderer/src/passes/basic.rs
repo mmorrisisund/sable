@@ -1,4 +1,4 @@
-use wgpu::{
+use zgui::surface::wgpu::{
     Color, CommandEncoder, LoadOp, Operations, RenderPassColorAttachment,
     RenderPassDepthStencilAttachment, RenderPassDescriptor, StoreOp,
 };

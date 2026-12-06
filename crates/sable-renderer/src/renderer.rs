@@ -1,8 +1,8 @@
-use gpui::WgpuSurfaceHandle;
+// use gpui::WgpuSurfaceHandle;
 use sable_assets::AssetServer;
 use sable_resources::Scene;
-use wgpu::{
-    Extent3d, Texture, TextureDescriptor, TextureFormat, TextureUsages, TextureView,
+use zgui::surface::wgpu::{
+    Device, Extent3d, Queue, Texture, TextureDescriptor, TextureFormat, TextureUsages, TextureView,
     TextureViewDescriptor,
 };
 
@@ -34,11 +34,8 @@ pub struct Renderer {
 }
 
 impl Renderer {
-    pub fn new(surface: WgpuSurfaceHandle) -> Self {
-        let device = surface.device();
-        let queue = surface.queue();
-        let (w, h) = surface.size();
-
+    // pub fn new(surface: WgpuSurfaceHandle) -> Self {
+    pub fn new(device: Device, queue: Queue, w: u32, h: u32) -> Self {
         let depth_texture = device.create_texture(&TextureDescriptor {
             label: Some("depth_t"),
             size: Extent3d {
@@ -48,7 +45,7 @@ impl Renderer {
             },
             mip_level_count: 1,
             sample_count: 1,
-            dimension: wgpu::TextureDimension::D2,
+            dimension: zgui::surface::wgpu::TextureDimension::D2,
             format: TextureFormat::Depth32Float,
             usage: TextureUsages::COPY_DST | TextureUsages::RENDER_ATTACHMENT,
             view_formats: &[],
@@ -59,9 +56,14 @@ impl Renderer {
         let config = RendererConfig {
             width: w,
             height: h,
-            color_format: surface.format(),
+            color_format: TextureFormat::Rgba8Unorm, // surface.format(),
         };
-        let gpu_ctx = WgpuContext::from_surface_handle(&surface);
+        let gpu_ctx = WgpuContext {
+            device,
+            queue,
+            depth_format: TextureFormat::Depth32Float,
+            surface_format: TextureFormat::Rgba8Unorm,
+        };
         let frame_manager = FrameManager::new();
 
         Self {
@@ -123,7 +125,7 @@ impl Renderer {
                 },
                 mip_level_count: 1,
                 sample_count: 1,
-                dimension: wgpu::TextureDimension::D2,
+                dimension: zgui::surface::wgpu::TextureDimension::D2,
                 format: TextureFormat::Depth32Float,
                 usage: TextureUsages::COPY_DST | TextureUsages::RENDER_ATTACHMENT,
                 view_formats: &[],

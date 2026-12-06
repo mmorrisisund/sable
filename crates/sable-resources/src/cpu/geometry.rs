@@ -2,7 +2,7 @@ use std::collections::{HashMap, hash_map::Iter};
 
 use bytemuck::{Pod, cast_ref, cast_slice};
 use glam::Vec3;
-use wgpu::{IndexFormat, PrimitiveTopology, VertexFormat};
+use zgui::surface::wgpu::{IndexFormat, PrimitiveTopology, VertexFormat};
 
 pub use bounding::BoundingBox;
 

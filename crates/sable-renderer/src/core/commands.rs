@@ -1,7 +1,7 @@
 pub mod render {
     use std::ops::Range;
 
-    use wgpu::{BindGroup, Buffer, IndexFormat, RenderPipeline};
+    use zgui::surface::wgpu::{BindGroup, Buffer, IndexFormat, RenderPipeline};
 
     use crate::{core::scene::RenderableItem, gpu::manager::ResourceManager};
 

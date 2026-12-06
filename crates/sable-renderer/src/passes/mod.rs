@@ -1,4 +1,4 @@
-use wgpu::TextureView;
+use zgui::surface::wgpu::TextureView;
 
 use crate::{core::commands::render::RenderCommands, gpu::context::WgpuContext};
 

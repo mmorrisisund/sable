@@ -10,6 +10,7 @@ sable_renderer.workspace = true
 sable_resources.workspace = true
 
 glam.workspace = true
-gpui-ce.workspace = true
+# gpui-ce.workspace = true
 log.workspace = true
-wgpu.workspace = true
+# wgpu.workspace = true
+zgui.workspace = true

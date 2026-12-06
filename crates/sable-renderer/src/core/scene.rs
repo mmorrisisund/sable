@@ -1,7 +1,7 @@
 use sable_assets::AssetServer;
 use sable_core::handle::{GeometryHandle, MaterialHandle};
 use sable_resources::Scene;
-use wgpu::{
+use zgui::surface::wgpu::{
     ColorTargetState, ColorWrites, DepthStencilState, Face, FragmentState, MultisampleState,
     PipelineCompilationOptions, PipelineLayoutDescriptor, PrimitiveState, RenderPipelineDescriptor,
     TextureFormat, VertexState,
@@ -74,13 +74,13 @@ impl RenderableScene {
                             buffers: &geometry.vertex_layout().wgpu_layout(),
                         },
                         primitive: PrimitiveState {
-                            topology: wgpu::PrimitiveTopology::TriangleList, // TODO: Get from model
+                            topology: zgui::surface::wgpu::PrimitiveTopology::TriangleList, // TODO: Get from model
                             cull_mode: Some(Face::Back),
                             ..Default::default()
                         },
                         depth_stencil: Some(DepthStencilState {
                             format: TextureFormat::Depth32Float,
-                            depth_compare: Some(wgpu::CompareFunction::Always),
+                            depth_compare: Some(zgui::surface::wgpu::CompareFunction::Always),
                             depth_write_enabled: Some(true),
                             stencil: Default::default(),
                             bias: Default::default(),

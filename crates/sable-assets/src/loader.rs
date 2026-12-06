@@ -23,7 +23,7 @@ use sable_resources::{
     image::{ColorSpace, ImageDimension, PixelFormat},
     texture::{Texture, TextureSampler},
 };
-use wgpu::{
+use zgui::surface::wgpu::{
     AddressMode, FilterMode, IndexFormat, MipmapFilterMode, PrimitiveTopology, VertexFormat,
 };
 

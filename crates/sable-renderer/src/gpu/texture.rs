@@ -2,7 +2,7 @@ use std::sync::Arc;
 
 use sable_assets::AssetServer;
 use sable_resources::texture::Texture;
-use wgpu::{
+use zgui::surface::wgpu::{
     Extent3d, Sampler, SamplerDescriptor, TextureDescriptor, TextureUsages, TextureView,
     TextureViewDescriptor, util::DeviceExt, wgt::TextureDataOrder,
 };
@@ -11,7 +11,7 @@ use crate::ResourceManager;
 
 pub struct TextureBinding {
     #[allow(dead_code, reason = "texture kept alive for view")] // TODO: Is this actually needed?
-    texture: wgpu::Texture,
+    texture: zgui::surface::wgpu::Texture,
     pub texture_view: TextureView,
     pub sampler: Sampler,
 }

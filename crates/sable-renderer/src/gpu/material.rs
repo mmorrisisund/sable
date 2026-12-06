@@ -2,7 +2,7 @@ use bytemuck::{Pod, Zeroable, cast_slice};
 use sable_assets::AssetServer;
 use sable_core::handle::MaterialHandle;
 use sable_resources::Material;
-use wgpu::{
+use zgui::surface::wgpu::{
     BindGroup, BindGroupDescriptor, BindGroupEntry, BindGroupLayout, BindGroupLayoutDescriptor,
     BindGroupLayoutEntry, BindingResource, BindingType, BufferBindingType, BufferUsages,
     SamplerBindingType, ShaderStages, TextureSampleType, TextureViewDimension,

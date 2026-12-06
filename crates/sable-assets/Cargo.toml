@@ -14,4 +14,5 @@ image.workspace = true
 log.workspace = true
 parking_lot.workspace = true
 slotmap.workspace = true
-wgpu.workspace = true
+# wgpu.workspace = true
+zgui.workspace = true

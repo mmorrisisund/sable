@@ -1,7 +1,7 @@
 use std::borrow::Cow;
 
 use sable_core::handle::ImageHandle;
-use wgpu::{AddressMode, FilterMode, MipmapFilterMode};
+use zgui::surface::wgpu::{AddressMode, FilterMode, MipmapFilterMode};
 
 use crate::image::ColorSpace;
 

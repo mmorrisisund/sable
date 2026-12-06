@@ -1,4 +1,4 @@
-use wgpu::TextureFormat;
+use zgui::surface::wgpu::TextureFormat;
 
 pub struct FrameConfig {
     /// screen width

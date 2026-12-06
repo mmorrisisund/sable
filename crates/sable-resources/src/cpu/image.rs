@@ -1,4 +1,4 @@
-use wgpu::{TextureDimension, TextureFormat, TextureViewDimension};
+use zgui::surface::wgpu::{TextureDimension, TextureFormat, TextureViewDimension};
 
 pub struct Image {
     pub data: Vec<u8>,

@@ -1,2 +1,2 @@
 [env]
-RUST_LOG = { value = "debug,wgpu=error,naga=error", force = true }
+RUST_LOG = { value = "debug,wgpu=error,naga=error,style=error,selectors=error", force = true }

@@ -2,8 +2,9 @@ mod config;
 mod context;
 mod manager;
 pub mod state;
+pub mod timing;
 
-use wgpu::{CommandEncoderDescriptor, TextureView};
+use zgui::surface::wgpu::{CommandEncoderDescriptor, TextureView};
 
 pub use crate::frame::{config::FrameConfig, context::FrameContext, manager::FrameManager};
 use crate::{RendererConfig, passes::RenderContext};

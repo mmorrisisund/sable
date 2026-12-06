@@ -1,5 +1,5 @@
 use sable_core::handle::GeometryHandle;
-use wgpu::{
+use zgui::surface::wgpu::{
     Buffer, BufferUsages, IndexFormat, VertexAttribute, VertexBufferLayout, VertexStepMode,
     util::{BufferInitDescriptor, DeviceExt},
 };
@@ -96,8 +96,8 @@ pub struct GeneratedVertexLayout {
 }
 
 impl GeneratedVertexLayout {
-    pub fn wgpu_layout(&self) -> Vec<Option<VertexBufferLayout<'_>>> {
-        self.layouts.iter().map(|l| Some(l.as_wgpu())).collect()
+    pub fn wgpu_layout(&self) -> Vec<VertexBufferLayout<'_>> {
+        self.layouts.iter().map(|l| l.as_wgpu()).collect()
     }
 }
 
