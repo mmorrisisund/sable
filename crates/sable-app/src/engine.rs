@@ -1,8 +1,7 @@
-use gpui::WgpuSurfaceHandle;
 use sable_assets::AssetServer;
-use sable_renderer::Renderer;
+use sable_renderer::{FrameTiming, Renderer};
 use sable_resources::SceneManager;
-use wgpu::TextureView;
+use zgui::surface::wgpu::{Device, Queue, TextureView};
 
 use crate::input::InputState;
 
@@ -12,22 +11,27 @@ pub struct Engine {
     pub assets: AssetServer,
     pub scenes: SceneManager,
     pub renderer: Renderer,
+    timing: FrameTiming,
 }
 
 impl Engine {
-    pub fn new(surface: WgpuSurfaceHandle) -> Self {
+    pub fn new(device: Device, queue: Queue, w: u32, h: u32) -> Self {
         Self {
             input: InputState::new(),
             assets: AssetServer::new(),
             scenes: SceneManager::new(),
-            renderer: Renderer::new(surface),
+            renderer: Renderer::new(device, queue, w, h),
+            timing: FrameTiming::default(),
         }
     }
 
-    pub fn update(&mut self) {
+    pub fn update(&mut self) -> f32 {
         // TODO: Update scene
+        self.timing.tick();
 
         self.input.start_frame();
+
+        self.timing.delta_secs()
     }
 
     pub fn render_frame(&mut self, view: &TextureView) -> Option<()> {
