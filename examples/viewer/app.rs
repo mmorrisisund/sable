@@ -1,5 +1,5 @@
-use sable_core::math::Deg;
-use sable_resources::Camera;
+use sable::core::math::Deg;
+use sable::resources::Camera;
 use zgui::prelude::*;
 use zgui_ui::prelude::*;
 use zgui_ui_primitives::{Align, Placement, Side};

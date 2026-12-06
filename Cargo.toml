@@ -3,7 +3,7 @@ version = "0.1.0"
 edition = "2024"
 
 [workspace]
-members = ["crates/*"]
+members = ["crates/*", "examples/viewer"]
 
 [workspace.dependencies]
 # Internal Crates
@@ -50,11 +50,6 @@ tailwind = []
 [lib]
 name = "sable"
 path = "src/lib.rs"
-
-[[example]]
-name = "zgui-view"
-path = "examples/zgui-view.rs"
-required-features = ["tailwind"]
 
 [dependencies]
 sable_app.workspace = true

@@ -15,7 +15,7 @@ fn main() -> Result<(), zgui::Error> {
         .with_application_id("sable.example.viewer")
         .with_title("Sable: gltf Viewer")
         .with_size(DEFAULT_WIDTH, DEFAULT_HEIGHT)
-        .with_stylesheet(include_str!("out.css"))
+        .with_stylesheet(include_str!("./css/app.out.css"))
         .run(|| {
             view! {
                 ViewerApp()

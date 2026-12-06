@@ -1,0 +1,17 @@
+[package]
+name = "viewer"
+version.workspace = true
+edition.workspace = true
+
+[dependencies]
+env_logger = "0.11.11"
+log = "0.4.34"
+sable = { path = "../..", version = "0.1.0" }
+zgui = "0.1.0"
+zgui-ui = "0.1"
+zgui-ui-primitives = "0.1"
+zgui-ui-tokens = "0.1"
+
+[[bin]]
+name = "viewer"
+path = "main.rs"
