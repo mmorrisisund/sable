@@ -67,11 +67,8 @@ impl InputState {
     pub fn handle_mouse_move(&mut self, delta_x: f32, delta_y: f32) {
         let delta = Vec2::new(delta_x, delta_y);
 
-        if self.cursor_position != Vec2::ZERO {
-            self.cursor_delta += delta - self.cursor_position;
-        }
-
-        self.cursor_position = delta;
+        self.cursor_delta = delta;
+        self.cursor_position += delta;
     }
 
     pub fn handle_scroll(&mut self, delta_x: f32, delta_y: f32) {

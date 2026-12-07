@@ -3,9 +3,9 @@ use std::{
     thread::{self, JoinHandle},
 };
 
-use glam::Vec3;
+use glam::{Vec2, Vec3};
 use sable::Engine;
-use sable::app::controls::OrbitController;
+use sable::app::{ButtonState, MouseButton, controls::OrbitController};
 use sable::assets::scene_ext::SceneExt;
 use sable::core::math::Deg;
 use sable::resources::{Camera, Scene};
@@ -24,14 +24,22 @@ use super::super::{DEFAULT_HEIGHT, DEFAULT_WIDTH};
 
 pub enum Message {
     Surface(SurfaceEvent),
+    UI(UiEvent),
     Quit,
+}
+
+#[derive(Debug)]
+pub enum UiEvent {
+    Button(MouseButton, ButtonState),
+    MouseDrag(Vec2),
+    Scroll(Vec2),
 }
 
 /// The thread the render engine will be created and run on
 pub struct RenderThread {
     /// Handle the `surface` element shows
     pub handle: SurfaceHandle,
-    sender: mpsc::Sender<Message>,
+    pub sender: mpsc::Sender<Message>,
     thread: Option<JoinHandle<()>>,
 }
 
@@ -120,9 +128,15 @@ fn run(receiver: mpsc::Receiver<Message>, surface: SurfaceHandle) {
     };
     let mut ring: Vec<TexturePackage> = Vec::new();
     let mut turn = 0;
-    let mut engine = None;
+    let mut engine: Option<Engine> = None;
+    let mut controls = OrbitController::new(Vec3::new(0.0, 0.0, 5.0), Vec3::ZERO);
 
     loop {
+        let dt = if let Some(engine) = engine.as_mut() {
+            engine.update()
+        } else {
+            0.0
+        };
         for message in receiver.try_iter() {
             match message {
                 Message::Surface(event) => {
@@ -130,6 +144,23 @@ fn run(receiver: mpsc::Receiver<Message>, surface: SurfaceHandle) {
                         ring.clear();
                     }
                 }
+                Message::UI(event) => match event {
+                    UiEvent::Button(button, state) => {
+                        if let Some(engine) = engine.as_mut() {
+                            engine.input.handle_mouse_press(button, state);
+                        }
+                    }
+                    UiEvent::MouseDrag(delta) => {
+                        if let Some(engine) = engine.as_mut() {
+                            engine.input.handle_mouse_move(delta.x, delta.y);
+                        }
+                    }
+                    UiEvent::Scroll(delta) => {
+                        if let Some(engine) = engine.as_mut() {
+                            engine.input.handle_scroll(delta.x, delta.y);
+                        }
+                    }
+                },
                 Message::Quit => {
                     log::debug!("quit");
                     return;
@@ -144,7 +175,33 @@ fn run(receiver: mpsc::Receiver<Message>, surface: SurfaceHandle) {
             continue;
         }
 
-        let mut engine = if engine.is_none() {
+        if let Some(engine) = engine.as_mut() {
+            if let Some(scene) = engine.scenes.get_active_scene_mut() {
+                scene.update();
+                if let Some((transform, camera)) = scene.query_main_camera_bundle() {
+                    controls.update(transform, &engine.input, camera.fov(), dt);
+                }
+            }
+
+            // invalidate if size has changed
+            if ring.first().is_some_and(|t| {
+                (t.texture.width(), t.texture.height()) != (target.width, target.height)
+            }) {
+                ring.clear();
+            }
+
+            if ring.len() < 3 {
+                ring.push(create_texture(gpu, target.width, target.height));
+            }
+
+            let render_texture = &ring[turn % ring.len()];
+            turn += 1;
+
+            // send to renderer
+            engine.render_frame(&render_texture.view);
+
+            surface.present(render_texture.texture.clone());
+        } else {
             let mut engine_start = Engine::new(
                 gpu.device().clone(),
                 gpu.queue().clone(),
@@ -174,37 +231,9 @@ fn run(receiver: mpsc::Receiver<Message>, surface: SurfaceHandle) {
             }
 
             engine_start.scenes.add_active_scene(scene);
-            let mut controls = OrbitController::new(Vec3::new(0.0, 0.0, 5.0), Vec3::ZERO);
 
             engine = Some(engine_start);
-            engine.as_mut().unwrap()
-        } else {
-            engine.as_mut().unwrap()
         };
-
-        // invalidate if size has changed
-        if ring.first().is_some_and(|t| {
-            (t.texture.width(), t.texture.height()) != (target.width, target.height)
-        }) {
-            ring.clear();
-        }
-
-        if ring.len() < 3 {
-            ring.push(create_texture(gpu, target.width, target.height));
-        }
-
-        let render_texture = &ring[turn % ring.len()];
-        turn += 1;
-        // send to renderer
-        if let Some(scene) = engine.scenes.get_active_scene_mut() {
-            scene.update();
-            if let Some((transform, camera)) = scene.query_main_camera_bundle() {
-                // controls.update(transform, &engine.input, camera.fov(), dt);
-            }
-        }
-        engine.render_frame(&render_texture.view);
-
-        surface.present(render_texture.texture.clone());
     }
 }
 

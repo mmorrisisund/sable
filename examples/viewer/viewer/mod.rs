@@ -1,5 +1,5 @@
-mod producer;
-mod state;
+pub(crate) mod producer;
+pub(crate) mod state;
 
 use zgui::prelude::*;
 

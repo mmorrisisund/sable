@@ -193,8 +193,6 @@ fn Stage() -> impl IntoView {
     let target = SurfaceHandle::new(SurfaceConfig::default());
     let (ui_events_tx, ui_events_rx) = mpsc::channel();
 
-    let ui = ui();
-
     init_render_thread(target.clone(), ui_events_rx);
 
     let down_tx = ui_events_tx.clone();
