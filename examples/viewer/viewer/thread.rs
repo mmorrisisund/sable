@@ -3,9 +3,9 @@ use std::{
     thread::{self, JoinHandle},
 };
 
-use glam::{Vec2, Vec3};
+use glam::Vec3;
 use sable::Engine;
-use sable::app::{ButtonState, MouseButton, controls::OrbitController};
+use sable::app::controls::OrbitController;
 use sable::assets::scene_ext::SceneExt;
 use sable::core::math::Deg;
 use sable::resources::{Camera, Scene};
@@ -20,19 +20,17 @@ use zgui::{
     },
 };
 
-use super::super::{DEFAULT_HEIGHT, DEFAULT_WIDTH};
+use super::events::UiEvent;
+use crate::{DEFAULT_HEIGHT, DEFAULT_WIDTH};
 
+/// Communication message between threads
 pub enum Message {
+    /// Events from wgpu surface
     Surface(SurfaceEvent),
+    /// Keyboard, mouse, etc.
     UI(UiEvent),
+    /// Shutdown thread
     Quit,
-}
-
-#[derive(Debug)]
-pub enum UiEvent {
-    Button(MouseButton, ButtonState),
-    MouseDrag(Vec2),
-    Scroll(Vec2),
 }
 
 /// The thread the render engine will be created and run on
@@ -89,12 +87,12 @@ impl Target {
     /// Handle a surface event.  Returns true if existing textures are now gone.
     fn handle_event(&mut self, event: SurfaceEvent) -> bool {
         match event {
-            SurfaceEvent::Attached { gpu, size, scale } => {
+            SurfaceEvent::Attached { gpu, size, .. } => {
                 self.gpu = Some(gpu);
                 (self.width, self.height) = (size.width, size.height);
                 true
             }
-            SurfaceEvent::Resized { size, scale } => {
+            SurfaceEvent::Resized { size, .. } => {
                 (self.width, self.height) = (size.width, size.height);
                 false
             }

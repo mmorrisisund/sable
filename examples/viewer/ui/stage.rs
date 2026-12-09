@@ -7,10 +7,7 @@ use zgui::{
     prelude::*,
 };
 
-use crate::viewer::{
-    ViewerState,
-    producer::{Message, UiEvent},
-};
+use crate::viewer::{ViewerState, events::UiEvent, thread::Message};
 
 #[component]
 pub fn Stage() -> impl IntoView {

@@ -1,5 +1,6 @@
-pub(crate) mod producer;
+pub(crate) mod events;
 pub(crate) mod state;
+pub(crate) mod thread;
 
 use zgui::prelude::*;
 
