@@ -22,7 +22,6 @@ use zgui::{
 };
 
 use super::events::UiEvent;
-use crate::{DEFAULT_HEIGHT, DEFAULT_WIDTH};
 
 /// Communication message between threads
 pub enum Message {
@@ -94,7 +93,7 @@ impl Target {
                 (self.width, self.height) = (size.width, size.height);
                 true
             }
-            SurfaceEvent::Resized { size, .. } => {
+            SurfaceEvent::Resized { size, scale } => {
                 (self.width, self.height) = (size.width, size.height);
                 false
             }
@@ -119,6 +118,7 @@ struct TripleBuffer {
     target: Target,
     ring: Vec<TexturePackage>,
     turn: usize,
+    pending_resize: Option<(u32, u32)>,
 }
 
 impl TripleBuffer {
@@ -133,6 +133,7 @@ impl TripleBuffer {
             target,
             ring: Vec::with_capacity(3),
             turn: 0,
+            pending_resize: None,
         }
     }
 
@@ -167,6 +168,21 @@ impl TripleBuffer {
 
         texture
     }
+
+    fn handle_surface_event(&mut self, event: SurfaceEvent) {
+        let clear_ring = match event {
+            SurfaceEvent::Resized { size, .. } => {
+                let result = self.target.handle_event(event);
+                self.pending_resize = Some((size.width, size.height));
+                result
+            }
+            _ => self.target.handle_event(event),
+        };
+
+        if clear_ring {
+            self.ring.clear();
+        }
+    }
 }
 
 fn run(receiver: mpsc::Receiver<Message>, surface: SurfaceHandle) {
@@ -185,9 +201,7 @@ fn run(receiver: mpsc::Receiver<Message>, surface: SurfaceHandle) {
         for message in receiver.try_iter() {
             match message {
                 Message::Surface(event) => {
-                    if frame_buffer.target.handle_event(event) {
-                        frame_buffer.ring.clear();
-                    }
+                    frame_buffer.handle_surface_event(event);
 
                     if engine.is_none() {
                         let Some(gpu) = &frame_buffer.target.gpu else {
@@ -200,6 +214,12 @@ fn run(receiver: mpsc::Receiver<Message>, surface: SurfaceHandle) {
                             frame_buffer.target.width,
                             frame_buffer.target.height,
                         ));
+                    }
+
+                    if let Some((w, h)) = frame_buffer.pending_resize.take()
+                        && let Some(engine) = engine.as_mut()
+                    {
+                        engine.resize(w, h);
                     }
                 }
                 Message::UI(event) => match event {
@@ -262,7 +282,7 @@ fn run(receiver: mpsc::Receiver<Message>, surface: SurfaceHandle) {
 
             let camera = Camera::new_perspective(
                 Deg::new(45.0),
-                DEFAULT_WIDTH / DEFAULT_HEIGHT,
+                frame_buffer.target.width as f32 / frame_buffer.target.height as f32,
                 0.1,
                 1000.0,
             );

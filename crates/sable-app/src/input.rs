@@ -20,8 +20,11 @@ pub struct InputState {
 }
 
 impl InputState {
-    pub fn new() -> Self {
-        Self::default()
+    pub fn new(w: u32, h: u32) -> Self {
+        Self {
+            screen_size: Vec2::new(w as f32, h as f32),
+            ..Default::default()
+        }
     }
 
     pub fn start_frame(&mut self) {

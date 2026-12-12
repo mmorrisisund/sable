@@ -17,7 +17,7 @@ pub struct Engine {
 impl Engine {
     pub fn new(device: Device, queue: Queue, w: u32, h: u32) -> Self {
         Self {
-            input: InputState::new(),
+            input: InputState::new(w, h),
             assets: AssetServer::new(),
             scenes: SceneManager::new(),
             renderer: Renderer::new(device, queue, w, h),
@@ -45,6 +45,7 @@ impl Engine {
 
     pub fn resize(&mut self, width: u32, height: u32) {
         self.renderer.resize(width, height);
+        self.input.handle_resize(width, height);
 
         if let Some(cam) = self
             .scenes

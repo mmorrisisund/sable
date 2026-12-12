@@ -83,10 +83,10 @@ impl OrbitController {
             zoom_speed: 1.0,
 
             enable_rotate: true,
-            rotate_speed: 0.01,
+            rotate_speed: 0.1,
 
             enable_pan: true,
-            pan_speed: 0.1,
+            pan_speed: 1.0,
 
             min_distance: 0.0,
             max_distance: f32::INFINITY,
@@ -109,8 +109,8 @@ impl OrbitController {
             let rot_x = 2.0 * PI * delta.x / screen_height;
             let rot_y = 2.0 * PI * delta.y / screen_height;
 
-            self.coords_delta.pitch -= rot_y * self.rotate_speed * dt;
-            self.coords_delta.heading -= rot_x * self.rotate_speed * dt;
+            self.coords_delta.pitch -= rot_y * self.rotate_speed;
+            self.coords_delta.heading -= rot_x * self.rotate_speed;
         }
 
         let scroll = input.scroll_delta();
@@ -135,8 +135,8 @@ impl OrbitController {
             let target_distance = offset_dir.length();
             let target_world_height = 2.0 * target_distance * (fov.as_f32() * 0.5).tan();
 
-            let pan_x = -delta.x * (target_world_height / screen_height) * self.pan_speed * dt;
-            let pan_y = delta.y * (target_world_height / screen_height) * self.pan_speed * dt;
+            let pan_x = -delta.x * (target_world_height / screen_height) * self.pan_speed;
+            let pan_y = delta.y * (target_world_height / screen_height) * self.pan_speed;
 
             let (right, up, _) = transform.rotation_basis();
             self.pan_offset += right * pan_x + up * pan_y;
