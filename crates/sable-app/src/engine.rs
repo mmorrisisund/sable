@@ -25,13 +25,10 @@ impl Engine {
         }
     }
 
-    pub fn update(&mut self) -> f32 {
+    pub fn update(&mut self, dt: f32) {
         // TODO: Update scene
-        self.timing.tick();
 
         self.input.start_frame();
-
-        self.timing.delta_secs()
     }
 
     pub fn render_frame(&mut self, view: &TextureView) -> Option<()> {

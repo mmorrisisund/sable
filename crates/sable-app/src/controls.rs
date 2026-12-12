@@ -86,7 +86,7 @@ impl OrbitController {
             rotate_speed: 0.01,
 
             enable_pan: true,
-            pan_speed: 0.01,
+            pan_speed: 0.1,
 
             min_distance: 0.0,
             max_distance: f32::INFINITY,
@@ -135,8 +135,8 @@ impl OrbitController {
             let target_distance = offset_dir.length();
             let target_world_height = 2.0 * target_distance * (fov.as_f32() * 0.5).tan();
 
-            let pan_x = -delta.x * (target_world_height / screen_height) * self.pan_speed;
-            let pan_y = delta.y * (target_world_height / screen_height) * self.pan_speed;
+            let pan_x = -delta.x * (target_world_height / screen_height) * self.pan_speed * dt;
+            let pan_y = delta.y * (target_world_height / screen_height) * self.pan_speed * dt;
 
             let (right, up, _) = transform.rotation_basis();
             self.pan_offset += right * pan_x + up * pan_y;

@@ -8,6 +8,7 @@ use sable::Engine;
 use sable::app::controls::OrbitController;
 use sable::assets::scene_ext::SceneExt;
 use sable::core::math::Deg;
+use sable::renderer::FrameTiming;
 use sable::resources::{Camera, Scene};
 use zgui::{
     prelude::*,
@@ -37,6 +38,7 @@ pub enum Message {
 pub struct RenderThread {
     /// Handle the `surface` element shows
     pub handle: SurfaceHandle,
+    /// Communication channel with the thread
     pub sender: mpsc::Sender<Message>,
     thread: Option<JoinHandle<()>>,
 }
@@ -112,34 +114,92 @@ impl Target {
     }
 }
 
+/// Very basic triple frame buffer
+struct TripleBuffer {
+    target: Target,
+    ring: Vec<TexturePackage>,
+    turn: usize,
+}
+
+impl TripleBuffer {
+    fn new() -> Self {
+        let target = Target {
+            gpu: None,
+            width: 0,
+            height: 0,
+            visible: true,
+        };
+        Self {
+            target,
+            ring: Vec::with_capacity(3),
+            turn: 0,
+        }
+    }
+
+    /// Returns true if target size is greater than zero and a gpu device exists
+    fn drawable(&self) -> bool {
+        self.target.gpu.is_some() && self.target.width != 0 && self.target.height != 0
+    }
+
+    /// Check if size has changed and invalidate textures if it has
+    fn verify_size(&mut self) {
+        if self.ring.first().is_some_and(|t| {
+            (t.texture.width(), t.texture.height()) != (self.target.width, self.target.height)
+        }) {
+            self.ring.clear();
+        }
+    }
+
+    fn next(&mut self) -> &TexturePackage {
+        if self.ring.len() < 3 {
+            self.ring.push(create_texture(
+                self.target
+                    .gpu
+                    .as_ref()
+                    .expect("gpu must exist to create frame texture"),
+                self.target.width,
+                self.target.height,
+            ));
+        }
+
+        let texture = &self.ring[self.turn % self.ring.len()];
+        self.turn += 1;
+
+        texture
+    }
+}
+
 fn run(receiver: mpsc::Receiver<Message>, surface: SurfaceHandle) {
     const ASSET_ROOT: &str = r#"C:\Users\mike\code\assets\glTF\"#;
 
     let model = std::env::args().nth(1).unwrap();
     let model_path = format!("{ASSET_ROOT}/{model}/glTF/{model}.gltf");
 
-    let mut target = Target {
-        gpu: None,
-        width: 0,
-        height: 0,
-        visible: true,
-    };
-    let mut ring: Vec<TexturePackage> = Vec::new();
-    let mut turn = 0;
+    let mut timing = FrameTiming::new();
+    let mut frame_buffer = TripleBuffer::new();
     let mut engine: Option<Engine> = None;
     let mut controls = OrbitController::new(Vec3::new(0.0, 0.0, 5.0), Vec3::ZERO);
 
     loop {
-        let dt = if let Some(engine) = engine.as_mut() {
-            engine.update()
-        } else {
-            0.0
-        };
+        // handle events from ui
         for message in receiver.try_iter() {
             match message {
                 Message::Surface(event) => {
-                    if target.handle_event(event) {
-                        ring.clear();
+                    if frame_buffer.target.handle_event(event) {
+                        frame_buffer.ring.clear();
+                    }
+
+                    if engine.is_none() {
+                        let Some(gpu) = &frame_buffer.target.gpu else {
+                            continue;
+                        };
+
+                        engine = Some(Engine::new(
+                            gpu.device().clone(),
+                            gpu.queue().clone(),
+                            frame_buffer.target.width,
+                            frame_buffer.target.height,
+                        ));
                     }
                 }
                 Message::UI(event) => match event {
@@ -166,50 +226,38 @@ fn run(receiver: mpsc::Receiver<Message>, surface: SurfaceHandle) {
             }
         }
 
-        let Some(gpu) = &target.gpu else {
+        timing.tick();
+
+        let Some(engine) = engine.as_mut() else {
             continue;
         };
-        if !target.visible || target.width == 0 || target.height == 0 {
+
+        if let Some(scene) = engine.scenes.get_active_scene_mut() {
+            if let Some((transform, camera)) = scene.query_main_camera_bundle() {
+                controls.update(transform, &engine.input, camera.fov(), timing.delta());
+            }
+
+            scene.update();
+        }
+
+        engine.update(timing.delta());
+
+        if !frame_buffer.drawable() {
             continue;
         }
 
-        if let Some(engine) = engine.as_mut() {
-            if let Some(scene) = engine.scenes.get_active_scene_mut() {
-                scene.update();
-                if let Some((transform, camera)) = scene.query_main_camera_bundle() {
-                    controls.update(transform, &engine.input, camera.fov(), dt);
-                }
-            }
+        if engine.scenes.get_active_scene_mut().is_some() {
+            frame_buffer.verify_size();
 
-            // invalidate if size has changed
-            if ring.first().is_some_and(|t| {
-                (t.texture.width(), t.texture.height()) != (target.width, target.height)
-            }) {
-                ring.clear();
-            }
+            let frame = frame_buffer.next();
+            engine.render_frame(&frame.view);
 
-            if ring.len() < 3 {
-                ring.push(create_texture(gpu, target.width, target.height));
-            }
-
-            let render_texture = &ring[turn % ring.len()];
-            turn += 1;
-
-            // send to renderer
-            engine.render_frame(&render_texture.view);
-
-            surface.present(render_texture.texture.clone());
+            surface.present(frame.texture.clone());
         } else {
-            let mut engine_start = Engine::new(
-                gpu.device().clone(),
-                gpu.queue().clone(),
-                target.width,
-                target.height,
-            );
             let mut scene = Scene::new();
 
-            let prefab_handle = engine_start.assets.load_model(&model_path).unwrap();
-            let prefab = engine_start.assets.prefab.get(prefab_handle).unwrap();
+            let prefab_handle = engine.assets.load_model(&model_path).unwrap();
+            let prefab = engine.assets.prefab.get(prefab_handle).unwrap();
             let root = scene.instantiate_prefab(&prefab);
 
             let camera = Camera::new_perspective(
@@ -220,17 +268,14 @@ fn run(receiver: mpsc::Receiver<Message>, surface: SurfaceHandle) {
             );
             scene.add_active_camera(camera);
 
-            let mut controls = OrbitController::new(Vec3::new(0.0, 0.0, 5.0), Vec3::ZERO);
-            if let Some(bbox) = scene.get_bounding_box(root, &engine_start.assets)
+            if let Some(bbox) = scene.get_bounding_box(root, &engine.assets)
                 && let Some((transform, camera)) = scene.query_main_camera_bundle()
             {
                 controls.fit(bbox);
-                controls.update(transform, &engine_start.input, camera.fov(), 0.1);
+                controls.update(transform, &engine.input, camera.fov(), 0.1);
             }
 
-            engine_start.scenes.add_active_scene(scene);
-
-            engine = Some(engine_start);
+            engine.scenes.add_active_scene(scene);
         };
     }
 }
