@@ -93,7 +93,7 @@ impl Target {
                 (self.width, self.height) = (size.width, size.height);
                 true
             }
-            SurfaceEvent::Resized { size, scale } => {
+            SurfaceEvent::Resized { size, .. } => {
                 (self.width, self.height) = (size.width, size.height);
                 false
             }
