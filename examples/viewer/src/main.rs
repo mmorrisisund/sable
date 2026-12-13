@@ -1,8 +1,10 @@
+mod icons;
 mod ui;
 mod viewer;
 
 use zgui::prelude::*;
 
+pub use icons::*;
 use viewer::start_application;
 
 pub const DEFAULT_WIDTH: f32 = 1000.0;

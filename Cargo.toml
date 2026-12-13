@@ -44,9 +44,6 @@ name = "sable"
 version.workspace = true
 edition.workspace = true
 
-[features]
-tailwind = []
-
 [lib]
 name = "sable"
 path = "src/lib.rs"
