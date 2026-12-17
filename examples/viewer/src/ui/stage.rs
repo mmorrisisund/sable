@@ -5,10 +5,14 @@ use zgui::{
     prelude::*,
 };
 
-use crate::viewer::{events::UiEvent, state::ViewerState, thread::Message};
+use crate::{
+    ui::app::use_viewer_state,
+    viewer::{events::UiEvent, thread::Message},
+};
 
 #[component]
-pub fn Stage(state: ViewerState) -> impl IntoView {
+pub fn Stage() -> impl IntoView {
+    let state = use_viewer_state();
     let handle = state.render_thread.read_value().handle.clone();
     let sender = state.render_thread.read_value().sender.clone();
 

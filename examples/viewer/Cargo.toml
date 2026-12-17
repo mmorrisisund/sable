@@ -4,12 +4,19 @@ version.workspace = true
 edition.workspace = true
 
 [dependencies]
-env_logger = "0.11.11"
 glam = { version = "0.34.1", features = ["bytemuck"] }
-log = "0.4.34"
 sable = { path = "../..", version = "0.1.0" }
+
+# utility
+env_logger = "0.11.11"
+log = "0.4.34"
+serde = "1.0.230"
+serde_json = "1.0.157"
+
+# ui
 zgui = "0.1.0"
 zgui-ui = "0.1"
+zgui-devtools = "0.1"
 zgui-ui-icons = "0.1.0"
 zgui-ui-primitives = "0.1"
 zgui-ui-tokens = "0.1"

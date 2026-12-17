@@ -29,8 +29,6 @@ slotmap = "1.1.1"
 thiserror = "2.0.21"
 
 # graphics
-# gpui-ce = { git = "https://github.com/Far-Beyond-Pulsar/wgpui" }
-# wgpu = "30.0.1"
 zgui = "0.1.0"
 zgui-ui = "0.1"
 zgui-ui-primitives = "0.1"
@@ -62,8 +60,6 @@ bytemuck.workspace = true
 env_logger.workspace = true
 glam.workspace = true
 log.workspace = true
-# gpui-ce = { git = "https://github.com/Far-Beyond-Pulsar/wgpui" }
-# wgpu.workspace = true
 zgui.workspace = true
 zgui-ui.workspace = true
 zgui-ui-primitives.workspace = true

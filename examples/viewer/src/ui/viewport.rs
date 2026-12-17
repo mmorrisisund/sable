@@ -1,15 +1,13 @@
 use zgui::prelude::*;
 
-use crate::viewer::state::ViewerState;
-
 use super::stage::*;
 
 #[component]
-pub fn Viewport(state: ViewerState) -> impl IntoView {
+pub fn Viewport() -> impl IntoView {
     view! {
         column(class="flex flex-1") {
             ViewportHeader()
-            Stage(state)
+            Stage()
         }
     }
 }

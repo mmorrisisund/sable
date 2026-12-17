@@ -2,19 +2,14 @@ mod models;
 
 use zgui::prelude::*;
 
-use crate::{
-    icons::{LucideProps, lucide},
-    viewer::state::ViewerState,
-};
+use crate::icons::{LucideProps, lucide};
 
 use models::*;
 
 #[component]
-pub fn Toolbox(state: ViewerState) -> impl IntoView {
-    let model = state.current_model;
-
+pub fn Toolbox() -> impl IntoView {
     view! {
-            row(class="w-64 bg-green-600") {
+            row(class="w-80") {
                 column(class="w-12") {
                     row(class = "text-cyan-500"){
                         Lucide(icon = lucide::ROCKET, class="stroke-cyan-500")
@@ -27,7 +22,7 @@ pub fn Toolbox(state: ViewerState) -> impl IntoView {
                     text{ "Settings" }
                 }
                 box(class="flex-1 p-4") {
-                    ModelSection(model)
+                    ModelSection()
                 }
             }
 

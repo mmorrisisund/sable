@@ -6,7 +6,7 @@ use crate::viewer::state::ViewerState;
 
 #[component]
 pub fn ViewerApp() -> impl IntoView {
-    let state = ViewerState::new();
+    provide_local_context(ViewerState::new());
 
     let root = NodeRef::new();
     let shortcut = StoredValue::new_local(None);
@@ -23,10 +23,10 @@ pub fn ViewerApp() -> impl IntoView {
                 class="w-screen h-screen",
                 on:key_down=move |ev| exit(&ev.key)
             ) {
-                Titlebar(state)
+                Titlebar()
                 row(class="flex-1") {
-                    Toolbox(state)
-                    Viewport(state)
+                    Toolbox()
+                    Viewport()
                 }
                 box(class="bg-red-300 h-10") { "Footer" }
 
@@ -40,4 +40,8 @@ fn exit(ev: &Key) {
         let window = use_window();
         window.close();
     }
+}
+
+pub fn use_viewer_state() -> ViewerState {
+    use_local_context().expect("state must be provide")
 }
