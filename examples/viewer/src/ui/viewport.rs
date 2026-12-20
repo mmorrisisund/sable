@@ -5,7 +5,7 @@ use super::stage::*;
 #[component]
 pub fn Viewport() -> impl IntoView {
     view! {
-        column(class="flex flex-1") {
+        column(class="viewport") {
             ViewportHeader()
             Stage()
         }

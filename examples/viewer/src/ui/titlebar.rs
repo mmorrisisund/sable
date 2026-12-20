@@ -9,9 +9,10 @@ pub fn Titlebar() -> impl IntoView {
     let state = use_viewer_state();
 
     view! {
-        row(class="h-12 bg-stone-900 text-stone-200 border-b border-stone-500 items-center") {
+        row(class="") {
             // MainMenu()
-            box(class="bg-transparent flex flex-1 justify-center") {{move || state.selected_model.get() }}
+            text() { "menu/title bar"}
+            box(class="") {{move || state.selected_model.get() }}
         }
     }
 }

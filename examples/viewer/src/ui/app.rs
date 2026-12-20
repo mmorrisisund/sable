@@ -1,4 +1,5 @@
 use zgui::{prelude::*, reactive::RenderEffect};
+use zgui_ui::prelude::*;
 use zgui_ui_tokens::prelude::*;
 
 use super::{titlebar::*, toolbox::*, viewport::*};
@@ -20,16 +21,16 @@ pub fn ViewerApp() -> impl IntoView {
     view! {
         ThemeProvider(scheme = ColorScheme::System) {
             column(node_ref=root,
-                class="w-screen h-screen",
+                class="frame",
                 on:key_down=move |ev| exit(&ev.key)
             ) {
                 Titlebar()
-                row(class="flex-1") {
+                SidebarProvider(class = "shell") {
                     Toolbox()
-                    Viewport()
+                    SidebarInset(class = "shell__inset") {
+                        Viewport()
+                    }
                 }
-                box(class="bg-red-300 h-10") { "Footer" }
-
             }
         }
     }

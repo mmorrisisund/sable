@@ -22,7 +22,9 @@ fn main() -> Result<(), zgui::Error> {
         .with_application_id("sable.example.viewer")
         .with_title("Sable: gltf Viewer")
         .with_size(DEFAULT_WIDTH, DEFAULT_HEIGHT)
-        .with_stylesheet(include_str!("./ui/css/app.out.css"))
+        // .with_stylesheet(include_str!("./ui/css/app.out.css"))
+        .with_stylesheet(include_str!("./ui/css/base.css"))
+        .with_stylesheet(include_str!("./ui/css/shell.css"))
         .with_probe(tools.probe())
         .run(move || {
             view! {

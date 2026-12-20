@@ -1,16 +1,30 @@
-use std::path::PathBuf;
-
-use zgui::{prelude::*, reactive::RenderEffect};
+use zgui::prelude::*;
 use zgui_ui::prelude::*;
 
 use crate::{gltf::ModelListing, ui::app::use_viewer_state};
 
 #[component]
 pub fn ModelSection() -> impl IntoView {
+    let state = use_viewer_state();
+    let selected_model = state.selected_model;
+    let details = move || {
+        let selected = selected_model.get();
+        state
+            .model_list
+            .get()
+            .iter()
+            .find(move |m| m.name == selected)
+            .cloned()
+            .map(|m| {
+                log::debug!("found model");
+                view! {Details(model = m) }.into_view()
+            })
+    };
+
     view! {
         column() {
-            ModelSelector()
-            Details()
+            ModelSelector() {}
+            {move || details().into_view()}
         }
     }
 }
@@ -40,34 +54,26 @@ fn ModelSelector() -> impl IntoView {
 }
 
 #[component]
-fn Details() -> impl IntoView {
-    let state = use_viewer_state();
-    let model = Signal::derive(move || {
-        state
-            .model_list
-            .get()
-            .iter()
-            .find(|m| m.name == state.selected_model.get())
-            .cloned()
-    });
+fn Details(model: ModelListing) -> impl IntoView {
+    // let state = use_viewer_state();
+    // let model = Signal::derive(move || {
+    //     state
+    //         .model_list
+    //         .get()
+    //         .iter()
+    //         .find(|m| m.name == state.selected_model.get())
+    //         .cloned()
+    // });
 
     view! {
-        if move || model.get().is_some() {
-            text(class = "text-lg text-cyan-500") { "Name" }
-            text(class = " text-cyan-500") {{ move || model.get().unwrap().name }}
+        text(class = "text-lg text-cyan-500") { "Name" }
+        text(class = " text-cyan-500") {{ model.name }}
 
-            text(class = "text-lg text-cyan-500") { "Tags" }
-            for tag in move || model.get().unwrap().tags.clone(), key = |t| *t {
-                text(class = " text-cyan-500") {{move || tag.to_string() }}
-            }
+        text(class = "text-lg text-cyan-500") { "Tags" }
+        for tag in move || model.tags.clone(), key = |t| *t {
+            text(class = " text-cyan-500") {{move || tag.to_string() }}
         }
+        // if move || model.get().is_some() {
+        // }
     }
-}
-
-fn get_models() -> Vec<ModelListing> {
-    const ASSET_ROOT: &str = r#"C:\Users\mike\code\assets\glTF"#;
-    let path = PathBuf::from(format!("{ASSET_ROOT}/model-index.json"));
-    let models_str = std::fs::read_to_string(path).unwrap();
-
-    serde_json::from_str(&models_str).unwrap()
 }
