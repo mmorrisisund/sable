@@ -22,7 +22,7 @@ pub fn Toolbox() -> impl IntoView {
             Sidebar(class="toolbox") {
                 SidebarContent(class = "tb__content") {
                     SidebarMenu {
-                        Section(open = models_open, name = "Models", icon = lucide::BOX) { ModelSection() }
+                        Section(open = models_open, name = "Models", icon = lucide::BOX) { ModelPanel() }
                         Section(open = camera_open, name = "Camera", icon = lucide::CAMERA) { text() { "camera"} }
                         Section(open = scene_open, name = "Scene", icon = lucide::LIST_TREE) { text() { "scene"} }
                         Section(open = display_open, name = "Display", icon = lucide::IMAGE) { text() { "display"} }

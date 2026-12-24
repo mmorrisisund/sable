@@ -2,41 +2,42 @@ use std::collections::HashMap;
 
 use serde::{Deserialize, Serialize};
 
-#[derive(Debug, Clone, Serialize, Deserialize)]
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
 pub struct ModelListing {
     /// A unique identifier for the  model
     pub name: String,
     /// UI friendly name of the model
     pub label: String,
     pub screenshot: String,
-    pub tags: Vec<Tag>,
+    // pub tags: Vec<Tag>,
+    pub tags: Vec<String>,
     pub variants: HashMap<String, String>, // TODO: Can this be made more type safe?
 }
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
-#[serde(rename_all = "lowercase")]
-pub enum Tag {
-    Core,
-    Extension,
-    Issues,
-    Showcase,
-    Test,
-    Testing,
-    PbrTest,
-    Video,
-    Written,
-}
+// #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
+// #[serde(rename_all = "lowercase")]
+// pub enum Tag {
+//     Core,
+//     Extension,
+//     Issues,
+//     Showcase,
+//     Test,
+//     Testing,
+//     PbrTest,
+//     Video,
+//     Written,
+// }
 
-impl std::fmt::Display for Tag {
-    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        write!(f, "{self:?}")
-    }
-}
+// impl std::fmt::Display for Tag {
+//     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+//         write!(f, "{self:?}")
+//     }
+// }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Metadata {
     pub version: u32,
-    pub tags: Vec<Tag>,
+    pub tags: Vec<String>,
     pub screenshot: String,
     pub name: String,
     pub summary: String,
