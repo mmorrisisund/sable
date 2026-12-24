@@ -34,21 +34,58 @@ impl ViewerState {
             filtered_models.set(models.clone());
             all_models.set(models);
 
-            // get a list of all availbe filters
-            let filters = all_models
+            let mut tags = all_models
                 .get_untracked()
                 .iter()
-                .flat_map(|m| {
-                    m.tags
-                        .iter()
-                        .map(|t| t.to_string())
-                        .chain(m.variants.keys().map(|v| v.to_string()))
-                })
+                .flat_map(|m| &m.tags)
+                .cloned()
                 .collect::<HashSet<_>>()
                 .into_iter()
-                .map(Filter::new)
                 .collect::<Vec<_>>();
+            let mut flavors = all_models
+                .get_untracked()
+                .iter()
+                .flat_map(|m| m.flavors.keys())
+                .cloned()
+                .collect::<HashSet<_>>()
+                .into_iter()
+                .collect::<Vec<_>>();
+            // get a list of all availble filters
+            // let filters = all_models
+            //     .get_untracked()
+            //     .iter()
+            //     .flat_map(|m| {
+            //         let mut tags = m
+            //             .tags
+            //             .iter()
+            //             .map(ToString::to_string)
+            //             .collect::<HashSet<_>>()
+            //             .into_iter()
+            //             .collect::<Vec<_>>();
+            //         tags.sort();
 
+            //         let mut flavors = m
+            //             .flavors
+            //             .keys()
+            //             .map(ToString::to_string)
+            //             .collect::<HashSet<_>>()
+            //             .into_iter()
+            //             .collect::<Vec<_>>();
+            //         flavors.sort();
+
+            //         tags.extend(flavors);
+            //         tags
+            //     })
+            //     .collect::<HashSet<_>>()
+            //     .into_iter()
+            //     .map(Filter::new)
+            //     .collect::<Vec<_>>();
+
+            tags.sort();
+            flavors.sort();
+            tags.extend(flavors);
+
+            let filters = tags.into_iter().map(Filter::new).collect();
             all_filters.set(filters);
         });
 
@@ -87,10 +124,27 @@ impl ViewerState {
             .get_untracked()
             .iter()
             .filter(|model| {
-                self.selected_filters
-                    .get_untracked()
-                    .iter()
-                    .all(|filter| model.tags.contains(&filter.name))
+                // self.selected_filters.get_untracked().iter().all(|filter| {
+
+                // })
+
+                let tags = self.selected_filters.get_untracked().iter().all(|filter| {
+                    model.tags.contains(&filter.name)
+                        || model
+                            .flavors
+                            .keys()
+                            .collect::<Vec<_>>()
+                            .contains(&&filter.name)
+                });
+                // let variants = self.selected_filters.get_untracked().iter().all(|filter| {
+                //     model
+                //         .variants
+                //         .keys()
+                //         .collect::<Vec<_>>()
+                //         .contains(&&filter.name)
+                // });
+                // tags && variants
+                tags
             })
             .cloned()
             .collect();
@@ -116,7 +170,7 @@ fn get_models() -> Vec<ModelListing> {
     serde_json::from_str(&models_str).unwrap()
 }
 
-#[derive(Debug, Default, Clone, PartialEq)]
+#[derive(Debug, Default, Clone, PartialEq, Eq)]
 pub struct Filter {
     pub id: usize,
     pub name: String,
@@ -131,6 +185,18 @@ impl Filter {
             id: h.finish() as usize,
             name,
         }
+    }
+}
+
+impl PartialOrd for Filter {
+    fn partial_cmp(&self, other: &Self) -> Option<std::cmp::Ordering> {
+        Some(self.cmp(other))
+    }
+}
+
+impl Ord for Filter {
+    fn cmp(&self, other: &Self) -> std::cmp::Ordering {
+        self.name.cmp(&other.name)
     }
 }
 

@@ -11,7 +11,8 @@ pub struct ModelListing {
     pub screenshot: String,
     // pub tags: Vec<Tag>,
     pub tags: Vec<String>,
-    pub variants: HashMap<String, String>, // TODO: Can this be made more type safe?
+    #[serde(alias = "variants")]
+    pub flavors: HashMap<String, String>, // TODO: Can this be made more type safe?
 }
 
 // #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
