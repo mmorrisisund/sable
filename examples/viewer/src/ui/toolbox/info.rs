@@ -7,21 +7,9 @@ use crate::{
 
 #[component]
 pub fn InfoPanel() -> impl IntoView {
-    let state = use_viewer_state();
-    let info = move || {
-        state
-            .all_models
-            .get()
-            .iter()
-            .find(|m| *m.name == state.selected_model.get())
-            .map(get_metadata)
-    };
-
     view! {
         column(class = "info-panel") {
-            if move || info().is_some() {
-                AboutCard(info = info().unwrap())
-            }
+            AboutCard()
         }
 
     }
@@ -36,22 +24,36 @@ fn get_metadata(model: &ModelListing) -> Metadata {
 }
 
 #[component]
-fn AboutCard(info: Metadata) -> impl IntoView {
+fn AboutCard() -> impl IntoView {
+    let state = use_viewer_state();
+    let info = move || {
+        let model = state.selected_model.get();
+        state
+            .all_models
+            .get()
+            .iter()
+            .find(|m| *m.name == model)
+            .map(get_metadata)
+    };
+
     let line = move |term: &'static str, value: String| {
         view! {
             row(class = "info-panel__about-line") {
-                text(class = "info-panel__about-term") {{term}}
-                text(class = "info-panel__about-value") {{value}}
+                text(class = "info-panel__about-term") {{move || term}}
+                text(class = "info-panel__about-value") {{move || value.clone()}}
             }
         }
-        .into_view()
     };
+
     view! {
-        column(class = "info-panel__card") {
-            text(class = "info-panel__about-title") { "About" }
-            {line("Name", info.name.to_owned())}
-            {line("Description",  info.summary.to_owned())}
-            {line("Version",  info.version.to_string())}
+        if move || info().is_some() {
+            column(class = "info-panel__card") {
+                text(class = "info-panel__about-title") { "About" }
+                {move || info().unwrap().name.to_string()}
+                {move || line("Name",  info().unwrap().name.to_owned())}
+                {move || line("Description",   info().unwrap().summary.to_owned())}
+                {move || line("Version",   info().unwrap().version.to_string())}
+            }
         }
     }
 }

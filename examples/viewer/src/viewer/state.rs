@@ -34,6 +34,7 @@ impl ViewerState {
             filtered_models.set(models.clone());
             all_models.set(models);
 
+            // get a list of all availble filters
             let mut tags = all_models
                 .get_untracked()
                 .iter()
@@ -50,36 +51,6 @@ impl ViewerState {
                 .collect::<HashSet<_>>()
                 .into_iter()
                 .collect::<Vec<_>>();
-            // get a list of all availble filters
-            // let filters = all_models
-            //     .get_untracked()
-            //     .iter()
-            //     .flat_map(|m| {
-            //         let mut tags = m
-            //             .tags
-            //             .iter()
-            //             .map(ToString::to_string)
-            //             .collect::<HashSet<_>>()
-            //             .into_iter()
-            //             .collect::<Vec<_>>();
-            //         tags.sort();
-
-            //         let mut flavors = m
-            //             .flavors
-            //             .keys()
-            //             .map(ToString::to_string)
-            //             .collect::<HashSet<_>>()
-            //             .into_iter()
-            //             .collect::<Vec<_>>();
-            //         flavors.sort();
-
-            //         tags.extend(flavors);
-            //         tags
-            //     })
-            //     .collect::<HashSet<_>>()
-            //     .into_iter()
-            //     .map(Filter::new)
-            //     .collect::<Vec<_>>();
 
             tags.sort();
             flavors.sort();

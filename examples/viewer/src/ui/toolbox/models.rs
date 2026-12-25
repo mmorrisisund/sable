@@ -9,24 +9,11 @@ use crate::{
 pub fn ModelPanel() -> impl IntoView {
     let state = use_viewer_state();
     let filtered_models = Binding::TwoWay(state.filtered_models);
-    let selected_model = state.selected_model;
-
-    let details = move || {
-        let selected = selected_model.get();
-        state
-            .all_models
-            .get()
-            .iter()
-            .find(move |m| m.name == selected)
-            .cloned()
-            .map(|m| view! {Details(model = m) }.into_view())
-    };
 
     view! {
         column() {
             ModelSelector(available = filtered_models) {}
             Filter() {}
-            {move || details().into_view()}
         }
     }
 }
@@ -51,9 +38,6 @@ fn Filter() -> impl IntoView {
                     FilterChip(filter)
                 }
             }
-            box() {
-                // flavor
-            }
         }
     }
 }
@@ -67,10 +51,7 @@ fn FilterChip(filter: Filter) -> impl IntoView {
         move |value| state.set_filter(filter.id, value),
     );
     view! {
-        Toggle(
-            pressed = on,
-            // variant = ToggleVariant::Outline,
-        ) {
+        Toggle(pressed = on) {
             text() { {filter.name} }
         }
     }
@@ -96,19 +77,6 @@ fn ModelSelector(available: Binding<Vec<ModelListing>>) -> impl IntoView {
                     SelectItem(value = model.name.clone()) {{ move || model.label.clone() }}
                 }
             }
-        }
-    }
-}
-
-#[component]
-fn Details(model: ModelListing) -> impl IntoView {
-    view! {
-        text(class = "text-lg text-cyan-500") { "Name" }
-        text(class = " text-cyan-500") {{ model.name }}
-
-        text(class = "text-lg text-cyan-500") { "Tags" }
-        for tag in move || model.tags.clone(), key = |t| t.clone() {
-            text(class = " text-cyan-500") {{move || tag.to_string() }}
         }
     }
 }
