@@ -18,7 +18,7 @@ pub struct ViewerState {
     /// All possible filters that exist in all models
     pub all_filters: RwSignal<Vec<Filter>, LocalStorage>,
     /// Currently chosen filters
-    selected_filters: RwSignal<Vec<Filter>, LocalStorage>,
+    pub selected_filters: RwSignal<Vec<Filter>, LocalStorage>,
 }
 
 impl ViewerState {
@@ -130,6 +130,12 @@ impl ViewerState {
             .iter()
             .find(|f| f.id == filter_id)
             .is_some()
+    }
+
+    pub fn reset_filters(&self) {
+        self.selected_filters.update(|f| f.clear());
+        self.filtered_models
+            .update(|m| *m = self.all_models.get_untracked().clone())
     }
 }
 

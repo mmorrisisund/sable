@@ -20,20 +20,40 @@ pub fn ModelPanel() -> impl IntoView {
 
 #[component]
 fn Filter() -> impl IntoView {
+    install_stylesheet("Filter", FILTER_CSS);
     let state = use_viewer_state();
+    let in_filter_mode = RwSignal::new_local(false);
 
     view! {
-        column() {
-            row() {
-                Button {
-                    Lucide(icon = lucide::FUNNEL)
+        column(class = "filter") {
+            row(class = "button-row") {
+                Button(
+                    class= "main-btn",
+                    on:click = move |_| in_filter_mode.update(|v| {*v = !*v;}),
+                ) {
+                    if move || !state.selected_filters.get().is_empty() {
+                        Lucide(icon = lucide::FUNNEL_X)
+                    } else {
+                        Lucide(icon = lucide::FUNNEL_PLUS)
+                    }
                     "Filter"
                 }
-                // filter button
-                // asset count / filter clear
-                text() { {move || format!("{} available assets", state.filtered_models.get().len())} }
+
+                text(style:flex="1 1 auto") { {move || format!("{} available assets", state.filtered_models.get().len())} }
+
+                if move || !state.selected_filters.get().is_empty() {
+                    Button(
+                        class = "reset-btn",
+                        variant = ButtonVariant::Outline,
+                        size = ButtonSize::Xs,
+                        on:click = move |_| state.reset_filters(),
+                    ) {
+                        "Reset Filters"
+                    }
+                }
             }
-            box() {
+
+            box(hidden = move || !in_filter_mode.get()) {
                 for filter in move || state.all_filters.get(), key = |f| f.id {
                     FilterChip(filter)
                 }
@@ -41,6 +61,18 @@ fn Filter() -> impl IntoView {
         }
     }
 }
+const FILTER_CSS: &str = css!(
+    "
+    .filter {
+        padding: var(--zui-space-md);
+    }
+
+    .button-row {
+        align-items: center;
+        gap: var(--zui-space-md);
+    }
+"
+);
 
 #[component]
 fn FilterChip(filter: Filter) -> impl IntoView {
