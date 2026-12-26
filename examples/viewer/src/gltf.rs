@@ -2,6 +2,8 @@ use std::collections::HashMap;
 
 use serde::{Deserialize, Serialize};
 
+pub const ASSET_ROOT: &str = r#"C:\Users\mike\code\assets\glTF"#;
+
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
 pub struct ModelListing {
     /// A unique identifier for the  model
@@ -37,40 +39,3 @@ pub struct MetadataLicense {
     #[serde(default)]
     pub spdx: String,
 }
-// {
-//   "version": 2,
-//   "legal": [
-//     {
-//       "license": "CC-BY-4.0",
-//       "licenseUrl": "https://creativecommons.org/licenses/by/4.0/legalcode",
-//       "artist": "MaterialX Project",
-//       "year": "2020",
-//       "owner": "ASWF",
-//       "what": "Original model",
-//       "text": "Creative Commons Attribution 4.0 International",
-//       "spdx": "CC-BY-4.0",
-//       "icon": "https://licensebuttons.net/l/by/4.0/88x31.png"
-//     },
-//     {
-//       "license": "CC-BY-4.0",
-//       "licenseUrl": "https://creativecommons.org/licenses/by/4.0/legalcode",
-//       "artist": "Ed Mackey",
-//       "year": "2022",
-//       "owner": "Ed Mackey",
-//       "what": "Conversion to glTF",
-//       "text": "Creative Commons Attribution 4.0 International",
-//       "spdx": "CC-BY-4.0",
-//       "icon": "https://licensebuttons.net/l/by/4.0/88x31.png"
-//     }
-//   ],
-//   "tags": [
-//     "showcase",
-//     "video",
-//     "extension"
-//   ],
-//   "screenshot": "screenshot/screenshot.jpg",
-//   "name": "A Beautiful Game",
-//   "path": "./Models/ABeautifulGame",
-//   "summary": "Chess set using transmission and volume.",
-//   "createReadme": true
-// }

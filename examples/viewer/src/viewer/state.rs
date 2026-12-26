@@ -5,7 +5,10 @@ use std::{
 
 use zgui::prelude::*;
 
-use crate::{gltf::ModelListing, viewer::thread::RenderThread};
+use crate::{
+    gltf::{ASSET_ROOT, ModelListing},
+    viewer::thread::RenderThread,
+};
 
 #[derive(Clone, Copy)]
 pub struct ViewerState {
@@ -140,7 +143,6 @@ impl ViewerState {
 }
 
 fn get_models() -> Vec<ModelListing> {
-    const ASSET_ROOT: &str = r#"C:\Users\mike\code\assets\glTF"#;
     let path = std::path::PathBuf::from(format!("{ASSET_ROOT}/model-index.json"));
     let models_str = std::fs::read_to_string(path).unwrap();
 

@@ -2,7 +2,11 @@ use zgui::prelude::*;
 use zgui_ui::prelude::*;
 
 use crate::{
-    LucideProps, gltf::ModelListing, lucide, ui::app::use_viewer_state, viewer::state::Filter,
+    LucideProps,
+    gltf::{ASSET_ROOT, ModelListing},
+    lucide,
+    ui::app::use_viewer_state,
+    viewer::state::Filter,
 };
 
 #[component]
@@ -39,7 +43,13 @@ fn Filter() -> impl IntoView {
                     "Filter"
                 }
 
-                text(style:flex="1 1 auto") { {move || format!("{} available assets", state.filtered_models.get().len())} }
+                text(class = "asset-count") {
+                    // BUG: drops the word asset somehow on first filtering
+                    {move || format!("{} asset{}",
+                                        state.filtered_models.get().len(),
+                                        if state.filtered_models.get().len() == 1 { "" } else { "s" },
+                                    )}
+                }
 
                 if move || !state.selected_filters.get().is_empty() {
                     Button(
@@ -48,7 +58,7 @@ fn Filter() -> impl IntoView {
                         size = ButtonSize::Xs,
                         on:click = move |_| state.reset_filters(),
                     ) {
-                        "Reset Filters"
+                        "Reset"
                     }
                 }
             }
@@ -64,12 +74,17 @@ fn Filter() -> impl IntoView {
 const FILTER_CSS: &str = css!(
     "
     .filter {
-        padding: var(--zui-space-md);
+        padding: var(--zui-space-sm);
+    }
+
+    .asset-count {
+        flex: 1 0 auto;
     }
 
     .button-row {
         align-items: center;
-        gap: var(--zui-space-md);
+        gap: var(--zui-space-xs);
+        padding: var(--zui-space-md) 0px;
     }
 "
 );
@@ -91,24 +106,50 @@ fn FilterChip(filter: Filter) -> impl IntoView {
 
 #[component]
 fn ModelSelector(available: Binding<Vec<ModelListing>>) -> impl IntoView {
-    style! { pub ModelStyle =>
-        ":scope {
-            max-height: 200px;
-        }"
-    }
-    install_stylesheet("wtf", ModelStyle::CSS);
+    install_stylesheet("selector", SELECTOR_CSS);
 
     let state = use_viewer_state();
     let selected = state.selected_model;
 
     view! {
-        Select( value = selected) {
-            SelectTrigger(label = "Model") { SelectValue(placeholder = "Choose one") }
-            SelectContent(class = ModelStyle::CLASS) {
+        Select(value = selected) {
+            SelectTrigger(label = "Model", class = "selector") { SelectValue(placeholder = "Choose one") }
+            SelectContent(class = "content") {
                 for model in move || available.get().unwrap(), key = |model| model.name.clone() {
-                    SelectItem(value = model.name.clone()) {{ move || model.label.clone() }}
+                    SelectItem(value = model.name.clone()) {
+                        row(class = "item-row") {
+                            image(
+                                class = "item-image",
+                                src = move || Some(format!("{ASSET_ROOT}/{}/{}", model.name.clone(), model.screenshot.clone())),
+                            ) {}
+                            { move || model.label.clone() }
+                        }
+                    }
                 }
             }
         }
     }
 }
+const SELECTOR_CSS: &str = css!(
+    "
+    .selector {
+        padding: var(--zui-spacing-md) var(--zui-spacing-xs);
+    }
+
+    .content { 
+        max-height: 250px;
+        max-width: 350px;
+    }
+
+    .item-row {
+        align-items: center;
+        gap: 8px;
+    }
+
+    .item-image {
+        width: 32px;
+        height: 32px;
+    }
+    
+    "
+);
