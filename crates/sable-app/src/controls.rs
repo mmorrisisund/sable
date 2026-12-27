@@ -7,15 +7,15 @@ use sable_resources::geometry::BoundingBox;
 use crate::{MouseButton, input::InputState};
 
 #[derive(Debug, Default, Clone, Copy)]
-struct SphericalCoords {
+pub struct SphericalCoords {
     /// Vertical angle or Zenith. Angle from +Z, in the direction of the reference plane
-    pitch: f32,
+    pub pitch: f32,
 
     /// Horizontal angle or Azimuth.  Angle from +X counter-clockwise
-    heading: f32,
+    pub heading: f32,
 
     /// Distance from origin
-    radius: f32,
+    pub radius: f32,
 }
 
 impl SphericalCoords {
@@ -205,5 +205,13 @@ impl OrbitController {
 
         self.coords = SphericalCoords::from_vec3(offset);
         self.target_radius = self.coords.radius;
+    }
+
+    pub fn get_coords(&self) -> SphericalCoords {
+        self.coords
+    }
+
+    pub fn get_target(&self) -> Vec3 {
+        self.target
     }
 }

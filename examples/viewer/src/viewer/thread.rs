@@ -1,15 +1,18 @@
 use std::{
-    sync::{Arc, mpsc},
+    sync::{
+        Arc,
+        mpsc::{Receiver, Sender, channel},
+    },
     thread::{self, JoinHandle},
 };
 
 use glam::Vec3;
-use sable::Engine;
 use sable::app::controls::OrbitController;
 use sable::assets::scene_ext::SceneExt;
 use sable::core::math::Deg;
 use sable::renderer::FrameTiming;
 use sable::resources::{Camera, Scene};
+use sable::{Engine, app::controls::SphericalCoords};
 use zgui::{
     prelude::*,
     surface::{
@@ -21,10 +24,12 @@ use zgui::{
     },
 };
 
+use crate::viewer::thread::RenderMessage::CoordsChange;
+
 use super::events::UiEvent;
 
-/// Communication message between threads
-pub enum Message {
+/// Communication message from UI to render thread
+pub enum UIMessage {
     /// Events from wgpu surface
     Surface(SurfaceEvent),
     /// Keyboard, mouse, etc.
@@ -33,12 +38,18 @@ pub enum Message {
     Quit,
 }
 
+/// Communication message from render thread to UI
+pub enum RenderMessage {
+    CoordsChange(SphericalCoords, Vec3),
+}
+
 /// The thread the render engine will be created and run on
 pub struct RenderThread {
     /// Handle the `surface` element shows
     pub handle: SurfaceHandle,
     /// Communication channel with the thread
-    pub sender: mpsc::Sender<Message>,
+    pub sender: Sender<UIMessage>,
+    pub receiver: Receiver<RenderMessage>,
     thread: Option<JoinHandle<()>>,
 }
 
@@ -46,22 +57,24 @@ impl RenderThread {
     /// Begin new rendering thread
     pub fn start() -> Self {
         let handle = SurfaceHandle::new(SurfaceConfig::default());
-        let (sender, receiver) = mpsc::channel();
+        let (to_render, from_ui) = channel();
+        let (to_ui, from_render) = channel();
 
-        let events = sender.clone();
+        let events = to_render.clone();
         handle.set_events(move |ev| {
-            let _ = events.send(Message::Surface(ev));
+            let _ = events.send(UIMessage::Surface(ev));
         });
 
         let surface = handle.clone();
         let thread = thread::Builder::new()
             .name("Render Thread".to_owned())
-            .spawn(move || run(receiver, surface))
+            .spawn(move || run(to_ui, from_ui, surface))
             .ok();
 
         Self {
             handle,
-            sender,
+            sender: to_render,
+            receiver: from_render,
             thread,
         }
     }
@@ -69,7 +82,7 @@ impl RenderThread {
 
 impl Drop for RenderThread {
     fn drop(&mut self) {
-        let _ = self.sender.send(Message::Quit);
+        let _ = self.sender.send(UIMessage::Quit);
         if let Some(thread) = self.thread.take() {
             let _ = thread.join();
         }
@@ -185,7 +198,8 @@ impl TripleBuffer {
     }
 }
 
-fn run(receiver: mpsc::Receiver<Message>, surface: SurfaceHandle) {
+/// Runs the render thread. sender is communication to UI, receiver is from UI
+fn run(sender: Sender<RenderMessage>, receiver: Receiver<UIMessage>, surface: SurfaceHandle) {
     const ASSET_ROOT: &str = r#"C:\Users\mike\code\assets\glTF\"#;
 
     let model = std::env::args().nth(1).unwrap();
@@ -195,12 +209,13 @@ fn run(receiver: mpsc::Receiver<Message>, surface: SurfaceHandle) {
     let mut frame_buffer = TripleBuffer::new();
     let mut engine: Option<Engine> = None;
     let mut controls = OrbitController::new(Vec3::new(0.0, 0.0, 5.0), Vec3::ZERO);
+    let mut input_event = false;
 
     loop {
         // handle events from ui
         for message in receiver.try_iter() {
             match message {
-                Message::Surface(event) => {
+                UIMessage::Surface(event) => {
                     frame_buffer.handle_surface_event(event);
 
                     if engine.is_none() {
@@ -222,24 +237,27 @@ fn run(receiver: mpsc::Receiver<Message>, surface: SurfaceHandle) {
                         engine.resize(w, h);
                     }
                 }
-                Message::UI(event) => match event {
+                UIMessage::UI(event) => match event {
                     UiEvent::Button(button, state) => {
                         if let Some(engine) = engine.as_mut() {
                             engine.input.handle_mouse_press(button, state);
+                            input_event = true;
                         }
                     }
                     UiEvent::MouseDrag(delta) => {
                         if let Some(engine) = engine.as_mut() {
                             engine.input.handle_mouse_move(delta.x, delta.y);
+                            input_event = true;
                         }
                     }
                     UiEvent::Scroll(delta) => {
                         if let Some(engine) = engine.as_mut() {
                             engine.input.handle_scroll(delta.x, delta.y);
+                            input_event = true;
                         }
                     }
                 },
-                Message::Quit => {
+                UIMessage::Quit => {
                     log::debug!("quit");
                     return;
                 }
@@ -258,6 +276,11 @@ fn run(receiver: mpsc::Receiver<Message>, surface: SurfaceHandle) {
             }
 
             scene.update();
+        }
+
+        if input_event {
+            let _ = sender.send(CoordsChange(controls.get_coords(), controls.get_target()));
+            input_event = false;
         }
 
         engine.update(timing.delta());

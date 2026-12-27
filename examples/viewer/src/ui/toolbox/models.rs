@@ -71,6 +71,7 @@ fn Filter() -> impl IntoView {
         }
     }
 }
+
 const FILTER_CSS: &str = css!(
     "
     .filter {

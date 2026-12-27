@@ -3,11 +3,12 @@ use std::{
     hash::{DefaultHasher, Hash, Hasher},
 };
 
-use zgui::prelude::*;
+use glam::Vec3;
+use zgui::{prelude::*, view::FrameHandle};
 
 use crate::{
     gltf::{ASSET_ROOT, ModelListing},
-    viewer::thread::RenderThread,
+    viewer::thread::{RenderMessage, RenderThread},
 };
 
 #[derive(Clone, Copy)]
@@ -22,6 +23,11 @@ pub struct ViewerState {
     pub all_filters: RwSignal<Vec<Filter>, LocalStorage>,
     /// Currently chosen filters
     pub selected_filters: RwSignal<Vec<Filter>, LocalStorage>,
+    /// Camera information
+    pub camera: RwSignal<CameraState, LocalStorage>,
+
+    timers: StoredValue<Option<Timers>, LocalStorage>,
+    frame: StoredValue<Option<FrameHandle>, LocalStorage>,
 }
 
 impl ViewerState {
@@ -70,6 +76,9 @@ impl ViewerState {
             filtered_models,
             all_filters,
             selected_filters: RwSignal::new_local(Vec::new()),
+            camera: RwSignal::new_local(CameraState::default()),
+            timers: StoredValue::new_local(Timers::current()),
+            frame: StoredValue::new_local(None),
         }
     }
 
@@ -140,6 +149,38 @@ impl ViewerState {
         self.filtered_models
             .update(|m| *m = self.all_models.get_untracked().clone())
     }
+
+    // TODO: I needed this for the recursive call.  is there a way to hold this all in the Overlay component
+    pub fn tick(self) {
+        let Some(timers) = self.timers.with_value(Clone::clone) else {
+            return;
+        };
+
+        let handle = timers.request_frame(move |_now| {
+            for msg in self.render_thread.read_value().receiver.try_iter() {
+                match msg {
+                    RenderMessage::CoordsChange(coords, target) => {
+                        self.camera.update(|camera| {
+                            camera.yaw = coords.heading;
+                            camera.pitch = coords.pitch;
+                            camera.radius = coords.radius;
+                            camera.target = target;
+                        });
+                    }
+                }
+            }
+            self.tick();
+        });
+        self.frame.set_value(Some(handle));
+    }
+}
+
+#[derive(Default, Clone)]
+pub struct CameraState {
+    pub yaw: f32,
+    pub pitch: f32,
+    pub radius: f32,
+    pub target: Vec3,
 }
 
 fn get_models() -> Vec<ModelListing> {

@@ -16,6 +16,7 @@ fn main() -> Result<(), zgui::Error> {
     env_logger::init();
     log::info!("Starting application...");
 
+    assert!(zgui::reactive::effects_are_enabled());
     let tools = DevTools::new();
 
     app()
