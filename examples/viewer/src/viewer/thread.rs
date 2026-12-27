@@ -24,9 +24,8 @@ use zgui::{
     },
 };
 
-use crate::viewer::thread::RenderMessage::CoordsChange;
-
 use super::events::UiEvent;
+use crate::{gltf::ASSET_ROOT, viewer::thread::RenderMessage::CoordsChange};
 
 /// Communication message from UI to render thread
 pub enum UIMessage {
@@ -34,6 +33,8 @@ pub enum UIMessage {
     Surface(SurfaceEvent),
     /// Keyboard, mouse, etc.
     UI(UiEvent),
+    /// User selected a new model
+    ModelChanged(String),
     /// Shutdown thread
     Quit,
 }
@@ -200,10 +201,7 @@ impl TripleBuffer {
 
 /// Runs the render thread. sender is communication to UI, receiver is from UI
 fn run(sender: Sender<RenderMessage>, receiver: Receiver<UIMessage>, surface: SurfaceHandle) {
-    const ASSET_ROOT: &str = r#"C:\Users\mike\code\assets\glTF\"#;
-
-    let model = std::env::args().nth(1).unwrap();
-    let model_path = format!("{ASSET_ROOT}/{model}/glTF/{model}.gltf");
+    let mut model_path = String::new();
 
     let mut timing = FrameTiming::new();
     let mut frame_buffer = TripleBuffer::new();
@@ -257,6 +255,12 @@ fn run(sender: Sender<RenderMessage>, receiver: Receiver<UIMessage>, surface: Su
                         }
                     }
                 },
+                UIMessage::ModelChanged(model) => {
+                    model_path = format!("{ASSET_ROOT}/{model}/glTF/{model}.gltf");
+                    if let Some(engine) = engine.as_mut() {
+                        engine.scenes.clear_active_scene();
+                    }
+                }
                 UIMessage::Quit => {
                     log::debug!("quit");
                     return;
@@ -299,10 +303,6 @@ fn run(sender: Sender<RenderMessage>, receiver: Receiver<UIMessage>, surface: Su
         } else {
             let mut scene = Scene::new();
 
-            let prefab_handle = engine.assets.load_model(&model_path).unwrap();
-            let prefab = engine.assets.prefab.get(prefab_handle).unwrap();
-            let root = scene.instantiate_prefab(&prefab);
-
             let camera = Camera::new_perspective(
                 Deg::new(45.0),
                 frame_buffer.target.width as f32 / frame_buffer.target.height as f32,
@@ -311,11 +311,17 @@ fn run(sender: Sender<RenderMessage>, receiver: Receiver<UIMessage>, surface: Su
             );
             scene.add_active_camera(camera);
 
-            if let Some(bbox) = scene.get_bounding_box(root, &engine.assets)
-                && let Some((transform, camera)) = scene.query_main_camera_bundle()
-            {
-                controls.fit(bbox);
-                controls.update(transform, &engine.input, camera.fov(), 0.1);
+            if !model_path.is_empty() {
+                let prefab_handle = engine.assets.load_model(&model_path).unwrap();
+                let prefab = engine.assets.prefab.get(prefab_handle).unwrap();
+                let root = scene.instantiate_prefab(&prefab);
+
+                if let Some(bbox) = scene.get_bounding_box(root, &engine.assets)
+                    && let Some((transform, camera)) = scene.query_main_camera_bundle()
+                {
+                    controls.fit(bbox);
+                    controls.update(transform, &engine.input, camera.fov(), 0.1);
+                }
             }
 
             engine.scenes.add_active_scene(scene);

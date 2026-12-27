@@ -1,4 +1,4 @@
-use zgui::prelude::*;
+use zgui::{prelude::*, reactive::RenderEffect};
 use zgui_ui::prelude::*;
 
 use crate::{
@@ -6,7 +6,7 @@ use crate::{
     gltf::{ASSET_ROOT, ModelListing},
     lucide,
     ui::app::use_viewer_state,
-    viewer::state::Filter,
+    viewer::{state::Filter, thread::UIMessage},
 };
 
 #[component]
@@ -111,6 +111,24 @@ fn ModelSelector(available: Binding<Vec<ModelListing>>) -> impl IntoView {
 
     let state = use_viewer_state();
     let selected = state.selected_model;
+
+    let notify = RenderEffect::new(move |prior| {
+        if prior.is_none()
+            && let Some(model) = std::env::args().nth(1)
+        {
+            selected.set(model);
+        }
+
+        let selected = selected.get();
+        if !selected.is_empty() {
+            let _ = state
+                .render_thread
+                .read_value()
+                .sender
+                .send(UIMessage::ModelChanged(selected));
+        }
+    });
+    on_cleanup_local(move || drop(notify));
 
     view! {
         Select(value = selected) {

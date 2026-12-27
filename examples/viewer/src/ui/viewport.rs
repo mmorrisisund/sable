@@ -15,6 +15,6 @@ pub fn Viewport() -> impl IntoView {
 #[component]
 pub fn ViewportHeader() -> impl IntoView {
     view! {
-        row(class="h-12 bg-red-500 text-gray-100") {"Viewport Header"}
+        row(style:color="var(--zui-color-foreground);") {"Viewport Header"}
     }
 }
