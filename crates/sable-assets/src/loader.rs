@@ -68,7 +68,6 @@ impl GltfLoader {
         let path = path.into();
         let root = path.parent().unwrap().to_path_buf();
 
-        // let file = File::open(&path).expect(&format!("failed to open model. path: {:?}", &path));
         let file = File::open(&path).map_err(|e| {
             log::error!("error opening file {:?}. {e}", path);
             e

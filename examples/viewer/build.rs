@@ -1,18 +1,6 @@
-use std::{fmt::Write as _, path::PathBuf, process::Command};
+use std::{fmt::Write as _, path::PathBuf};
 
 fn main() {
-    if std::env::var_os("CARGO_FEATURE_TAILWIND").is_some() {
-        Command::new("./src/ui/css/tailwindcss.exe")
-            .args([
-                "-i",
-                "./src/ui/css/app.in.css",
-                "-o",
-                "./src/ui/css/app.out.css",
-            ])
-            .status()
-            .unwrap();
-    }
-
     let dir =
         PathBuf::from(std::env::var("CARGO_MANIFEST_DIR").unwrap()).join("assets/icons/lucide");
     println!("cargo:rerun-if-changed={}", dir.display());

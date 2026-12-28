@@ -1,4 +1,4 @@
-use zgui::{prelude::*, reactive::RenderEffect};
+use zgui::prelude::*;
 use zgui_ui::prelude::*;
 
 use crate::{
@@ -112,26 +112,18 @@ fn ModelSelector(available: Binding<Vec<ModelListing>>) -> impl IntoView {
     let state = use_viewer_state();
     let selected = state.selected_model;
 
-    let notify = RenderEffect::new(move |prior| {
-        if prior.is_none()
-            && let Some(model) = std::env::args().nth(1)
-        {
-            selected.set(model);
-        }
+    let on_change = UnsyncCallback::new(move |model| {
+        let _ = state
+            .render_thread
+            .read_value()
+            .sender
+            .send(UIMessage::ModelChanged(model));
 
-        let selected = selected.get();
-        if !selected.is_empty() {
-            let _ = state
-                .render_thread
-                .read_value()
-                .sender
-                .send(UIMessage::ModelChanged(selected));
-        }
+        state.load_selected_model();
     });
-    on_cleanup_local(move || drop(notify));
 
     view! {
-        Select(value = selected) {
+        Select(value = selected, on_change) {
             SelectTrigger(label = "Model", class = "selector") { SelectValue(placeholder = "Choose one") }
             SelectContent(class = "content") {
                 for model in move || available.get().unwrap(), key = |model| model.name.clone() {

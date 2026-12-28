@@ -1,28 +1,33 @@
 use std::{
     collections::HashSet,
     hash::{DefaultHasher, Hash, Hasher},
+    path::PathBuf,
 };
 
 use glam::Vec3;
 use zgui::{prelude::*, view::FrameHandle};
 
 use crate::{
-    gltf::{ASSET_ROOT, ModelListing},
+    gltf::{ASSET_ROOT, ModelListing, Scene},
     viewer::thread::{RenderMessage, RenderThread},
 };
 
 #[derive(Clone, Copy)]
 pub struct ViewerState {
+    /// The thread running the renderer
     pub render_thread: StoredValue<RenderThread, LocalStorage>,
-    pub selected_model: RwSignal<String, LocalStorage>,
     /// All models available in source directory
     pub all_models: RwSignal<Vec<ModelListing>, LocalStorage>,
     /// Currently available models in selector
     pub filtered_models: RwSignal<Vec<ModelListing>, LocalStorage>,
+    /// Active model selected
+    pub selected_model: RwSignal<String, LocalStorage>,
     /// All possible filters that exist in all models
     pub all_filters: RwSignal<Vec<Filter>, LocalStorage>,
     /// Currently chosen filters
     pub selected_filters: RwSignal<Vec<Filter>, LocalStorage>,
+    /// glTF metadata on the selected model
+    pub gltf: RwSignal<Option<Scene>, LocalStorage>,
     /// Camera information
     pub camera: RwSignal<CameraState, LocalStorage>,
 
@@ -71,11 +76,12 @@ impl ViewerState {
 
         Self {
             render_thread: StoredValue::new_local(render_thread),
-            selected_model: RwSignal::new_local(String::new()),
             all_models,
             filtered_models,
+            selected_model: RwSignal::new_local(String::new()),
             all_filters,
             selected_filters: RwSignal::new_local(Vec::new()),
+            gltf: RwSignal::new_local(None),
             camera: RwSignal::new_local(CameraState::default()),
             timers: StoredValue::new_local(Timers::current()),
             frame: StoredValue::new_local(None),
@@ -172,6 +178,18 @@ impl ViewerState {
             self.tick();
         });
         self.frame.set_value(Some(handle));
+    }
+
+    pub fn load_selected_model(self) {
+        let model_name = self.selected_model.get();
+
+        let path = PathBuf::from(format!("{ASSET_ROOT}/{model_name}/glTF/{model_name}.gltf"));
+        let file = std::fs::File::open(path).unwrap();
+
+        let gltf = gltf::Gltf::from_reader_without_validation(file).unwrap();
+        let scene = Scene::from_gltf(&gltf);
+
+        self.gltf.set(Some(scene));
     }
 }
 

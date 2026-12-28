@@ -1,11 +1,12 @@
 mod info;
 mod models;
+mod scene;
 
 use zgui::prelude::*;
 use zgui_ui::prelude::*;
 
 use crate::icons::{LucideProps, lucide};
-use {info::*, models::*};
+use {info::*, models::*, scene::*};
 
 #[component]
 pub fn Toolbox() -> impl IntoView {
@@ -24,7 +25,7 @@ pub fn Toolbox() -> impl IntoView {
                     SidebarMenu {
                         Section(open = models_open, name = "Models", icon = lucide::BOX) { ModelPanel() }
                         Section(open = camera_open, name = "Camera", icon = lucide::CAMERA) { text() { "camera"} }
-                        Section(open = scene_open, name = "Scene", icon = lucide::LIST_TREE) { text() { "scene"} }
+                        Section(open = scene_open, name = "Scene", icon = lucide::LIST_TREE) { ScenePanel() }
                         Section(open = display_open, name = "Display", icon = lucide::IMAGE) { text() { "display"} }
                         Section(open = validation_open, name = "Validation", icon = lucide::SHIELD_CHECK) { text() { "validation"} }
                         Section(open = animation_open, name = "Animations", icon = lucide::CLAPPERBOARD) { text() { "animations"} }
