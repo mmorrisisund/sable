@@ -41,6 +41,7 @@ pub struct MetadataLicense {
     pub spdx: String,
 }
 
+#[derive(Default, Clone)]
 pub struct Scene {
     pub roots: Vec<usize>,
     pub nodes: Vec<Node>,
@@ -58,6 +59,8 @@ impl Scene {
                 .unwrap_or_else(|| format!("Node_{}", gltf_node.index()));
 
             let mut node = Node {
+                id: gltf_node.index(),
+                kind: NodeKind::from_gltf(&gltf_node),
                 transform: gltf_node.transform(),
                 parent: None,
                 children: Vec::with_capacity(gltf_node.children().len()),
@@ -84,9 +87,31 @@ impl Scene {
     }
 }
 
+#[derive(Clone)]
 pub struct Node {
+    pub id: usize,
+    pub kind: NodeKind,
     pub transform: Transform,
     pub parent: Option<usize>,
     pub children: Vec<usize>,
     pub name: String,
+}
+
+#[derive(Clone, Copy, PartialEq, Eq, Hash)]
+pub enum NodeKind {
+    Node,
+    Mesh,
+    Camera,
+}
+
+impl NodeKind {
+    fn from_gltf(node: &gltf::Node) -> Self {
+        if node.mesh().is_some() {
+            Self::Mesh
+        } else if node.camera().is_some() {
+            Self::Camera
+        } else {
+            Self::Node
+        }
+    }
 }

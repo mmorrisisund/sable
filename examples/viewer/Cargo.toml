@@ -26,6 +26,5 @@ zgui-ui-tokens = "0.1"
 log = "0.4.34"
 
 
-[features]
-default = ["tailwind"]
-tailwind = []
+[lints.clippy]
+redundant_closure = "allow"

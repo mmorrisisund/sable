@@ -27,7 +27,7 @@ pub struct ViewerState {
     /// Currently chosen filters
     pub selected_filters: RwSignal<Vec<Filter>, LocalStorage>,
     /// glTF metadata on the selected model
-    pub gltf: RwSignal<Option<Scene>, LocalStorage>,
+    pub gltf: RwSignal<Scene, LocalStorage>,
     /// Camera information
     pub camera: RwSignal<CameraState, LocalStorage>,
 
@@ -81,7 +81,7 @@ impl ViewerState {
             selected_model: RwSignal::new_local(String::new()),
             all_filters,
             selected_filters: RwSignal::new_local(Vec::new()),
-            gltf: RwSignal::new_local(None),
+            gltf: RwSignal::new_local(Scene::default()),
             camera: RwSignal::new_local(CameraState::default()),
             timers: StoredValue::new_local(Timers::current()),
             frame: StoredValue::new_local(None),
@@ -181,7 +181,7 @@ impl ViewerState {
     }
 
     pub fn load_selected_model(self) {
-        let model_name = self.selected_model.get();
+        let model_name = self.selected_model.get_untracked();
 
         let path = PathBuf::from(format!("{ASSET_ROOT}/{model_name}/glTF/{model_name}.gltf"));
         let file = std::fs::File::open(path).unwrap();
@@ -189,7 +189,11 @@ impl ViewerState {
         let gltf = gltf::Gltf::from_reader_without_validation(file).unwrap();
         let scene = Scene::from_gltf(&gltf);
 
-        self.gltf.set(Some(scene));
+        self.gltf.set(scene);
+    }
+
+    pub fn root_idx(self) -> usize {
+        self.gltf.get().roots[0]
     }
 }
 

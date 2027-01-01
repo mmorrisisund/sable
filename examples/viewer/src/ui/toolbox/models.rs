@@ -112,12 +112,12 @@ fn ModelSelector(available: Binding<Vec<ModelListing>>) -> impl IntoView {
     let state = use_viewer_state();
     let selected = state.selected_model;
 
-    let on_change = UnsyncCallback::new(move |model| {
+    let on_change = UnsyncCallback::new(move |new| {
         let _ = state
             .render_thread
             .read_value()
             .sender
-            .send(UIMessage::ModelChanged(model));
+            .send(UIMessage::ModelChanged(new));
 
         state.load_selected_model();
     });
